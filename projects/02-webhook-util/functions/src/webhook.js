@@ -3,7 +3,7 @@ const line = require('../util/line.util');
 const messages = require('../message/messages');
 const crypto = require('crypto');
 
-exports.receive = onRequest({ invoker: "public" },async (request, response) => {
+exports.receive = onRequest({ invoker: "public" }, async (request, response) => {
 
     if (request.method !== "POST") {
         return response.status(200).send("Method Not Allowed");
@@ -17,11 +17,6 @@ exports.receive = onRequest({ invoker: "public" },async (request, response) => {
 
     const events = request.body.events
     for (const event of events) {
-
-        if (event.source.type !== "group") {
-            await line.isAnimationLoading(event.source.userId)
-        }
-
         console.log(JSON.stringify(event));
 
         switch (event.type) {
@@ -43,6 +38,9 @@ exports.receive = onRequest({ invoker: "public" },async (request, response) => {
 
                 break;
             case "message":
+                if (event.source.type !== "group") {
+                    await line.isAnimationLoading(event.source.userId)
+                }
                 if (event.message.type === "text") {
                     const profile = await line.getProfile(event.source.userId)
                     switch (event.message.text) {
@@ -72,7 +70,7 @@ exports.receive = onRequest({ invoker: "public" },async (request, response) => {
                         case "booking":
                             await line.replyWithStateless(event.replyToken, [flex.booking()])
                             break;
-                       
+
                         default:
                             break;
                     }
@@ -99,7 +97,7 @@ exports.receive = onRequest({ invoker: "public" },async (request, response) => {
 });
 
 
-exports.group = onRequest({ invoker: "public" },async (request, response) => {
+exports.group = onRequest({ invoker: "public" }, async (request, response) => {
 
     if (request.method !== "POST") {
         return response.status(200).send("Method Not Allowed");
@@ -152,7 +150,7 @@ exports.group = onRequest({ invoker: "public" },async (request, response) => {
                     }
                 }])
                 break;
-                
+
             case "leave":
                 console.log(JSON.stringify(event));
                 break;
@@ -215,7 +213,7 @@ exports.group = onRequest({ invoker: "public" },async (request, response) => {
                         }])
 
                     }
-                   
+
                     if (event.message.text == "me") {
 
                         const profile = await line.getProfileByGroup(event.source.groupId, event.source.userId)

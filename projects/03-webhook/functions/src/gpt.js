@@ -11,10 +11,10 @@ exports.receive = onRequest(async (request, response) => {
     if (request.method !== "POST") {
         return response.status(200).send("Method Not Allowed");
     }
-    const signature = crypto.createHmac('SHA256', process.env.LINE_MESSAGING_CHANNEL_SECRET).update(request.rawBody).digest('base64').toString();
-    if (request.headers['x-line-signature'] !== signature) {
-        return res.status(401).send('Unauthorized');
-    }
+    // const signature = crypto.createHmac('SHA256', process.env.LINE_MESSAGING_CHANNEL_SECRET).update(request.rawBody).digest('base64').toString();
+    // if (request.headers['x-line-signature'] !== signature) {
+    //     return res.status(401).send('Unauthorized');
+    // }
 
     const events = request.body.events
     for (const event of events) {
@@ -63,10 +63,10 @@ exports.history = onRequest(async (request, response) => {
     if (request.method !== "POST") {
         return response.status(200).send("Method Not Allowed");
     }
-    const signature = crypto.createHmac('SHA256', process.env.LINE_MESSAGING_CHANNEL_SECRET).update(request.rawBody).digest('base64').toString();
-    if (request.headers['x-line-signature'] !== signature) {
-        return res.status(401).send('Unauthorized');
-    }
+    // const signature = crypto.createHmac('SHA256', process.env.LINE_MESSAGING_CHANNEL_SECRET).update(request.rawBody).digest('base64').toString();
+    // if (request.headers['x-line-signature'] !== signature) {
+    //     return res.status(401).send('Unauthorized');
+    // }
 
     const events = request.body.events
     for (const event of events) {
@@ -88,7 +88,8 @@ exports.history = onRequest(async (request, response) => {
 
                 const isCheckFormatJson = response.includes('json');
 
-                if (isCheckFormatJson) {
+
+                if (isValidJSON(response)) {
 
                     const cleanedString = response.replace(/json/g, '').replace(/```/g, '').trim();
                     const order = JSON.parse(cleanedString);
@@ -97,6 +98,7 @@ exports.history = onRequest(async (request, response) => {
                     payload = flex.foodBill(order, uuid)
 
                 } else {
+                    
                     payload = {
                         type: "text",
                         text: response,
@@ -109,6 +111,15 @@ exports.history = onRequest(async (request, response) => {
 
     }
     return response.end();
+
+    function isValidJSON(jsonString) {
+        try {
+            JSON.parse(jsonString);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
 
 });
 
@@ -155,9 +166,9 @@ exports.disc = onRequest(async (request, response) => {
 
         }
         if (event.type === "message" && event.message.type === "text") {
-            
+
             const profile = await line.getProfile(event.source.userId)
-           
+
             if (event.message.text === "ฉันได้ประเมินเรียบร้อยแล้ว") {
 
 
@@ -193,7 +204,7 @@ exports.disc = onRequest(async (request, response) => {
 });
 
 
-exports.createAnswerByUserId = onRequest({ cors: true}, async (request, response) => {
+exports.createAnswerByUserId = onRequest({ cors: true }, async (request, response) => {
 
     try {
         if (request.method !== "POST") {
@@ -203,7 +214,7 @@ exports.createAnswerByUserId = onRequest({ cors: true}, async (request, response
         const profile = await line.getProfileByIDToken(request.headers.authorization);
 
         const {
-            answers 
+            answers
         } = request.body;
         const answersMapIndex = answers.map((answer, index) => `${index + 1}. ${answer}`);
 

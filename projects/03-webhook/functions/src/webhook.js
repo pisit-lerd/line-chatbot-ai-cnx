@@ -116,10 +116,6 @@ exports.destination = onRequest(async (request, response) => {
     const events = request.body.events
     for (const event of events) {
 
-        if (event.source.type !== "group") {
-            await line.isAnimationLoading(event.source.userId)
-        }
-
         console.log("destination : " + destination);
 
 
@@ -127,7 +123,10 @@ exports.destination = onRequest(async (request, response) => {
 
             case "message":
 
-
+                if (event.source.type !== "group") {
+                    await line.isAnimationLoading(event.source.userId)
+                }
+                
                 if (event.message.type === "text") {
                     const profile = await line.getProfile(event.source.userId)
                     if (destination === process.env.LINE_MESSAGING_DESTINATION) {
@@ -201,7 +200,7 @@ exports.group = onRequest(async (request, response) => {
                     }
                 }])
                 break;
-                
+
             case "leave":
                 console.log(JSON.stringify(event));
                 break;
@@ -264,7 +263,7 @@ exports.group = onRequest(async (request, response) => {
                         }])
 
                     }
-                   
+
                     if (event.message.text == "me") {
 
                         const profile = await line.getProfileByGroup(event.source.groupId, event.source.userId)
